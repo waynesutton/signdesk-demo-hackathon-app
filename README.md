@@ -1,4 +1,4 @@
-# SignalDesk
+# SignalDesk Demo App for YC AI Growth Hackathon
 
 A realtime agentic lead intelligence board, built on Convex for the AI Growth
 Hackathon by Orange Slice. Drop in a company, get a buying signal score, a one
