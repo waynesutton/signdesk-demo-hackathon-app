@@ -4,7 +4,11 @@ A realtime agentic lead intelligence board, built on Convex for the AI Growth
 Hackathon by Orange Slice. Drop in a company, get a buying signal score, a one
 line summary, and a cold email draft, streamed live to every open client.
 
-Fork it, run it in five minutes, and build your hackathon project on top.
+This is an open source demo app for the hackathon. Fork it, run it in five
+minutes, and build your project on top.
+
+- Repo: https://github.com/waynesutton/signdesk-demo-hackathon-app
+- Hackathon: https://events.ycombinator.com/OrangeSliceHackathon
 
 ## Why this starter
 
@@ -50,14 +54,41 @@ npx convex env set OPENAI_API_KEY sk-your-key
 
 Full guide: docs/SETUP.md
 
+## Dev vs prod with Convex
+
+Convex gives you two deployments per project, each its own database and env vars.
+
+- Dev is for building. Run `npx convex dev` while you work. It is the target for
+  any command without `--prod`.
+- Prod is your live, shareable app. You push to it on purpose, and you target it
+  with `--prod`.
+
+If a command has `--prod`, it changes your live app. If not, it changes dev.
+`npm run deploy` is a production action. Never run `npx convex deploy` during
+normal development. See docs/SETUP.md for the full command table.
+
 ## Deploy
 
+Preview a build on your dev deployment without touching the live app:
+
 ```bash
-npx convex login
-npm run deploy        # builds, deploys backend, uploads static files
+npm run deploy:static:dev
 ```
 
-Your app goes live at `https://<your-deployment>.convex.site`.
+Ship the live app to production. This builds, deploys the backend to prod, and
+uploads the static files:
+
+```bash
+npx convex login      # once
+npm run deploy        # production
+```
+
+Your app goes live at `https://<your-deployment>.convex.site`. For production AI,
+set the key on prod too:
+
+```bash
+npx convex env set OPENAI_API_KEY sk-your-key --prod
+```
 
 To put it on GitHub and get a public live URL step by step, follow
 docs/LAUNCH.md.
@@ -89,6 +120,7 @@ Point Cursor, Claude Code, or Codex at these skills to move fast:
 
 ## Resources
 
+- Repo: https://github.com/waynesutton/signdesk-demo-hackathon-app
 - Convex docs: https://docs.convex.dev
 - Convex docs index for LLMs: https://docs.convex.dev/llms.txt
 - Convex AI code generation and rules: https://docs.convex.dev/ai/overview
@@ -101,4 +133,3 @@ Point Cursor, Claude Code, or Codex at these skills to move fast:
 ## License
 
 Apache-2.0
-# signdesk-demo-hackathon-app

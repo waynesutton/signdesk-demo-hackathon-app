@@ -42,6 +42,46 @@ function mockEnrichment(input: {
   return { summary, score, tier, emailDraft, demoMode: true as const };
 }
 
+// Models sometimes return emailDraft as an object like { subject, body }
+// instead of a single string. Coerce any shape into the plain-text string the
+// schema and mutation expect.
+function normalizeEmailDraft(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (value && typeof value === "object") {
+    const draft = value as { subject?: unknown; body?: unknown };
+    const subject =
+      typeof draft.subject === "string" ? draft.subject.trim() : "";
+    const body = typeof draft.body === "string" ? draft.body.trim() : "";
+    if (subject || body) {
+      return [subject ? `Subject: ${subject}` : "", body]
+        .filter(Boolean)
+        .join("\n\n");
+    }
+  }
+  return "";
+}
+
+// Coerce a model value to a non-empty string, falling back when it is missing
+// or returned as a non-string (e.g. an object). Guards the v.string() validator.
+function asString(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.trim().length > 0) {
+    return value;
+  }
+  return fallback;
+}
+
+// Coerce a model value to an integer score in [0, 100]. Guards against NaN,
+// strings, and out-of-range values the model might return.
+function asScore(value: unknown): number {
+  const n = typeof value === "string" ? Number(value) : value;
+  if (typeof n !== "number" || Number.isNaN(n)) {
+    return 0;
+  }
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
 // Call OpenAI to produce a structured signal for a lead.
 async function liveEnrichment(
   apiKey: string,
@@ -56,7 +96,8 @@ async function liveEnrichment(
     "You are a GTM signal analyst. Estimate this company's buying intent for",
     "modern growth and sales tooling. Respond as strict JSON with keys:",
     `"summary" (one sentence), "score" (integer 0-100 buying signal),`,
-    `"emailDraft" (a short, specific cold outreach email with a subject line).`,
+    `"emailDraft" (a short, specific cold outreach email as a single plain-text`,
+    `string that starts with a "Subject:" line; do NOT return an object).`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -73,16 +114,16 @@ async function liveEnrichment(
     throw new Error("Empty response from OpenAI");
   }
   const parsed = JSON.parse(raw) as {
-    summary?: string;
-    score?: number;
-    emailDraft?: string;
+    summary?: unknown;
+    score?: unknown;
+    emailDraft?: unknown;
   };
-  const score = Math.max(0, Math.min(100, Math.round(parsed.score ?? 0)));
+  const score = asScore(parsed.score);
   return {
-    summary: parsed.summary ?? `${input.company} analyzed.`,
+    summary: asString(parsed.summary, `${input.company} analyzed.`),
     score,
     tier: tierForScore(score),
-    emailDraft: parsed.emailDraft ?? "",
+    emailDraft: normalizeEmailDraft(parsed.emailDraft),
     demoMode: false as const,
   };
 }

@@ -6,6 +6,8 @@ doubles as the guide others follow to fork and ship their own.
 
 For local development first, see `docs/SETUP.md`. For auth, see `docs/AUTH.md`.
 
+Repo: https://github.com/waynesutton/signdesk-demo-hackathon-app
+
 ## What you end up with
 
 - A public GitHub repo people can fork.
@@ -42,18 +44,20 @@ git add .
 git commit -m "Initial commit: SignalDesk starter"
 ```
 
-Create the repo on GitHub, then connect and push. Replace the URL with yours.
+Connect to your repo and push. This project lives at
+`waynesutton/signdesk-demo-hackathon-app`. If you forked it, swap in your own
+owner and repo name.
 
 ```bash
 git branch -M main
-git remote add origin https://github.com/<you>/signaldesk.git
+git remote add origin https://github.com/waynesutton/signdesk-demo-hackathon-app.git
 git push -u origin main
 ```
 
-Tip: you can create the repo from the terminal with the GitHub CLI:
+Tip: you can create a new repo from the terminal with the GitHub CLI:
 
 ```bash
-gh repo create signaldesk --public --source=. --remote=origin --push
+gh repo create signdesk-demo-hackathon-app --public --source=. --remote=origin --push
 ```
 
 ## 3. Connect a Convex production deployment
@@ -69,16 +73,44 @@ npx convex dev --once
 The first time, the CLI walks you through creating a new project. Pick a name
 like `signaldesk`.
 
+### Dev vs prod, quickly
+
+Convex gives you two deployments per project, each its own database and env vars.
+
+- Dev is for building. `npx convex dev` watches and reloads. It is the target
+  for any command without `--prod`.
+- Prod is the live app you share. You push to it on purpose, and you target it
+  with `--prod` on env and deploy commands.
+
+If a command has `--prod`, it changes your live app. If not, it changes dev.
+`npm run deploy` is a production action. Full detail in `docs/SETUP.md` and the
+Convex dev workflow: https://docs.convex.dev/understanding/workflow
+
 ## 4. Deploy the backend and the live app
 
-One command builds the frontend with the correct production URL, deploys the
-Convex backend, and uploads the static files to Convex storage.
+`npm run deploy` targets production. It builds the frontend with the correct
+production URL, deploys the Convex backend to prod, and uploads the static files
+to Convex storage.
 
 ```bash
 npm run deploy
 ```
 
-When it finishes, the output prints your live URL. It looks like:
+To preview a build on your dev deployment first, without touching the live app:
+
+```bash
+npm run deploy:static:dev
+```
+
+From a script, agent, or CI that cannot answer the confirm prompt, use the two
+step prod deploy, which never prompts:
+
+```bash
+npx convex deploy --yes
+npx @convex-dev/static-hosting upload --build -c staticHosting --prod
+```
+
+When the prod deploy finishes, the output prints your live URL. It looks like:
 
 ```text
 Your app is now available at: https://<your-deployment>.convex.site
@@ -104,7 +136,7 @@ mode, which is still fully interactive.
 Send people two links:
 
 - The live app: `https://<your-deployment>.convex.site`
-- The repo: `https://github.com/<you>/signaldesk`
+- The repo: `https://github.com/waynesutton/signdesk-demo-hackathon-app`
 
 In the repo README, anyone can follow `docs/SETUP.md` to fork and run their own
 copy, or paste the `signaldesk-setup` skill into Cursor, Claude Code, or Codex to

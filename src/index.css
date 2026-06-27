@@ -499,6 +499,31 @@ h3 {
   display: block;
   overflow-x: auto;
   color: var(--ink);
+  white-space: pre;
+  margin: var(--s-sm) 0 0;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs, 4px);
+  padding: 1px 5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Demo app badge next to the brand */
+.demo-badge {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--body);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-pill);
+  padding: 2px var(--s-sm);
+  margin-left: var(--s-xs);
 }
 .notice {
   display: flex;

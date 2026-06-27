@@ -49,6 +49,8 @@ A map of the SignalDesk codebase.
   and the cold email draft.
 - `src/components/ActivityFeed.tsx` the live activity feed.
 - `src/components/Settings.tsx` BYOK instructions and key status check.
+- `src/components/SetupGuide.tsx` in app setup guide tab: prerequisites, local
+  dev, dev vs prod, BYOK, deploy commands, Orange Slice, and reference links.
 
 ## docs
 
@@ -65,3 +67,4 @@ A map of the SignalDesk codebase.
 ## prds
 
 - `prds/signaldesk-hackathon-starter.md` the product requirements and build log.
+- `prds/in-app-setup-and-docs.md` PRD for the in app Setup tab and docs refresh.
